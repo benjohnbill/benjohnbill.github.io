@@ -20,7 +20,14 @@
     <p>Backward에서 얻은 <code>model.grads["b2"][1] ≈ −0.231059</code>. <code>model.params["b2"][1]</code>은 아직 0.</p>
     <p class="lead">학습률 <code>lr = 0.1</code>이면 새 <code>b2[1] = 0 − 0.1×(−0.231059) ≈ 0.023106</code>.</p>
     <p>기울기가 음수여서 <code>b2[1]</code>을 조금 올리는 쪽이 이 batch의 loss를 줄이는 방향. 이번에는 기울기를 저장하는 데서 끝나지 않고 다음 Forward가 읽을 값을 바꿈.</p>
-    <pre><code>params[key] -= lr * grads[key]</code></pre>
+    <p class="detail-line">아래 코드는 Note용으로 AI가 작성한 예제 구현. 과제 저장소에서 가져온 코드가 아님.</p>
+    <figure class="win">
+      <figcaption class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="source">src/optimizers.py</span></figcaption>
+      <pre class="hl"><code class="language-python"><span class="k">class</span> <span class="nc">SGD</span>:
+    <span class="k">def</span> <span class="nf">update</span>(self, params, grads):
+        <span class="k">for</span> key <span class="k">in</span> params:
+            params[key] -= self.lr * grads[key]</code></pre>
+    </figure>
     <p><code>SGD.update</code> (<code>src/optimizers.py</code>)의 갱신 규칙. 같은 key의 두 배열은 같은 shape라서, 예제의 <code>b2[1]</code>과 <code>db2[1]</code>처럼 대응하는 칸끼리 계산. 실제 Update는 한 칸만이 아니라 <code>W1</code>, <code>b1</code>, <code>W2</code>, <code>b2</code> 모두에 적용.</p>
   </section>
 
@@ -49,6 +56,36 @@
   <section class="chapter" id="direction" aria-labelledby="direction-title">
     <h2 id="direction-title">4. 3Blue1Brown의 <code>−∇C</code></h2>
     <p><code>∇C</code>는 loss의 기울기. 영상의 <code>−∇C</code>는 반대 방향. 코드에서는 <code>model.grads</code>에 기울기를 부호 그대로 저장하고, <code>SGD.update</code>의 뺄셈으로 반대 방향을 선택.</p>
+  </section>
+
+  <section class="chapter" id="train" aria-labelledby="train-title">
+    <h2 id="train-title">5. <code>train()</code>: 한 batch에서 네 단계 연결</h2>
+    <p>같은 두 샘플을 한 batch로 받으면 logits → loss → model.grads → 갱신된 model.params 순서.</p>
+    <p class="detail-line">아래 코드는 Note용으로 AI가 작성한 예제 구현. 과제 저장소에서 가져온 코드가 아님.</p>
+    <figure class="win">
+      <figcaption class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="source">src/training.py</span></figcaption>
+      <pre class="hl"><code class="language-python"><span class="k">def</span> <span class="nf">train</span>(model, criterion, optimizer, x_train, y_train,
+          epochs=<span class="mi">10</span>, batch_size=<span class="mi">128</span>, seed=<span class="mi">0</span>, verbose=<span class="k">True</span>):
+    rng = np.random.default_rng(seed)
+    loss_history = []
+    start_time = time.time()
+    <span class="k">for</span> epoch <span class="k">in</span> range(epochs):
+        batch_losses = []
+        <span class="k">for</span> x_batch, y_batch <span class="k">in</span> iterate_minibatches(
+            x_train, y_train, batch_size, rng=rng
+        ):
+            logits = model.forward(x_batch, train=<span class="k">True</span>)
+            loss = criterion.forward(logits, y_batch)
+            model.backward(criterion.backward())
+            optimizer.update(model.params, model.grads)
+            batch_losses.append(loss)
+        epoch_loss = float(np.mean(batch_losses))
+        loss_history.append(epoch_loss)
+        <span class="k">if</span> verbose:
+            elapsed = time.time() - start_time
+            print(<span class="s">f&quot;epoch {epoch + 1:3d}/{epochs}  loss {epoch_loss:.4f}  ({elapsed:.1f}s)&quot;</span>)
+    <span class="k">return</span> loss_history</code></pre>
+    </figure>
   </section>
 
   <footer><nav class="note-links" aria-label="이전 단계"><a rel="prev" href="backward.html">← 이전: Backward</a></nav></footer>

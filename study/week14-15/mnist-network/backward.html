@@ -20,6 +20,16 @@
     <p class="lead">B의 정답인 클래스 1 점수에 대한 기울기 <code>G[1, 1] = (0.268941 − 1) ÷ 2 ≈ −0.365529</code>.</p>
     <p>음수라는 뜻: 다른 점수를 그대로 두고 B의 정답 점수만 조금 올리면 batch 평균 loss가 감소. 반대로 A의 클래스 1은 정답이 아니므로 <code>G[0, 1] = (0.268941 − 0) ÷ 2 ≈ 0.134471</code>.</p>
     <p>샘플 하나의 loss는 <code>log(Σ exp(logits)) − 정답 점수</code>. 앞 항을 클래스 1 점수로 미분하면 클래스 1 확률, 뒤 항을 미분하면 정답인 행에서만 <code>−1</code>. batch 평균을 미분하므로 두 샘플의 값에 각각 <code>÷ 2</code> 적용.</p>
+    <p class="detail-line">아래 코드는 Note용으로 AI가 작성한 예제 구현. 과제 저장소에서 가져온 코드가 아님.</p>
+    <figure class="win">
+      <figcaption class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="source">src/losses.py</span></figcaption>
+      <pre class="hl"><code class="language-python"><span class="k">class</span> <span class="nc">SoftmaxWithLoss</span>:
+    <span class="k">def</span> <span class="nf">backward</span>(self):
+        grad = self.y_prob.copy()
+        batch_size = grad.shape[<span class="mi">0</span>]
+        grad[np.arange(batch_size), self.y_true] -= <span class="mi">1</span>
+        <span class="k">return</span> grad / batch_size</code></pre>
+    </figure>
     <p><code>SoftmaxWithLoss.backward</code> (<code>src/losses.py</code>): 저장해 둔 확률을 복사한 뒤 정답 칸만 1을 빼고 전체를 batch 크기로 나누는 규칙. <code>G</code>가 두 번째 Affine의 <code>dout</code>.</p>
     <pre><samp>G ≈ [[-0.134471,  0.134471],
      [ 0.365529, -0.365529]]</samp></pre>
@@ -50,21 +60,31 @@
       <h3>연결선: <code>dW2[1, 1]</code></h3>
       <p><code>0×(+0.134471) + 1×(−0.365529) ≈ −0.365529</code>.</p>
       <p><code>W2[1, 1]</code>을 <code>Δ</code>만큼 바꾸면 각 샘플의 클래스 1 점수는 <code>Δ × h[s, 1]</code>만큼 변함. A는 그 activation이 0이어서 기여하지 않고, B는 1이어서 기울기를 그대로 보탬.</p>
-      <pre><code>self.dW = forward_inputs.transpose() @ output_grads</code></pre>
+      <figure class="win">
+        <figcaption class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="source">src/layers.py</span></figcaption>
+        <pre class="hl"><code class="language-python"><span class="k">class</span> <span class="nc">Affine</span>:
+    <span class="k">def</span> <span class="nf">backward</span>(self, dout):
+        forward_inputs = self.x
+        <span class="k">if</span> forward_inputs <span class="k">is</span> <span class="k">None</span>:
+            <span class="k">raise</span> RuntimeError(<span class="s">&quot;forward()를 먼저 호출하세요.&quot;</span>)
+        output_grads = dout
+        self.dW = forward_inputs.transpose() @ output_grads
+        self.db = output_grads.sum(axis=<span class="mi">0</span>)
+        input_grads = dout @ self.W.transpose()
+        <span class="k">return</span> input_grads</code></pre>
+      </figure>
       <p><code>Affine.backward</code> (<code>src/layers.py</code>): <code>h.T @ G</code>의 각 칸이 같은 연결선에 대한 두 샘플의 기여를 합산. <code>self.dW</code>의 shape는 <code>W2</code>와 같음.</p>
     </div>
     <div class="example">
       <h3>출력의 <code>b</code>: <code>db2[1]</code></h3>
       <p><code>+0.134470711 − 0.365529289 ≈ −0.231059</code>.</p>
       <p><code>b2[1]</code>은 같은 클래스의 두 점수에 그대로 더해지는 값. <code>h</code>를 곱할 이유가 없어 두 샘플의 같은 열만 합산. <code>G</code>는 이미 batch 크기로 나눈 값이므로 Affine에서 다시 평균 내지 않음.</p>
-      <pre><code>self.db = output_grads.sum(axis=0)</code></pre>
       <p><code>axis=0</code>은 샘플을 모으는 축. 결과는 <code>b2</code>처럼 출력마다 한 칸.</p>
     </div>
     <div class="example">
       <h3>이전 layer: A의 <code>h[0, 1]</code> 기울기</h3>
       <p><code>(−0.134471)×2 + (+0.134471)×1 ≈ −0.134471</code>.</p>
       <p>A의 neuron 1 activation을 <code>Δ</code>만큼 바꾸면 두 클래스의 점수는 각각 <code>Δ × W2[1, 0]</code>과 <code>Δ × W2[1, 1]</code>만큼 변함. 따라서 이번에는 <strong>한 샘플 안에서</strong> 두 출력의 기여를 합산. 위 그림에 나오지 않은 클래스 0의 연결선도 포함.</p>
-      <pre><code>input_grads = dout @ self.W.transpose()</code></pre>
       <p><code>G @ W2.T</code>의 반환값은 <code>h</code>와 같은 shape. <code>dW</code>와 <code>db</code>는 Update가 쓸 값이고, <code>input_grads</code>는 다음 Backward 호출에서 ReLU가 받을 값.</p>
       <pre><samp>h의 기울기 ≈ [[-0.134471, -0.134471],
               [ 0.365529,  0.365529]]</samp></pre>
@@ -75,7 +95,14 @@
     <h2 id="relu-title">3. ReLU: Forward에서 막힌 자리</h2>
     <p class="lead">A의 neuron 1에 돌아온 기울기 <code>−0.134471 → 0</code>.</p>
     <p>Forward의 같은 자리에서 ReLU 입력은 <code>−1</code>이었음. 그 입력을 조금 바꿔도 여전히 음수라 activation은 0으로 그대로. 따라서 이 경로로는 loss를 바꿀 수 없어 첫 Affine에 0을 전달.</p>
-    <pre><code>input_grad[self.mask] = 0</code></pre>
+    <figure class="win">
+      <figcaption class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="source">src/activations.py</span></figcaption>
+      <pre class="hl"><code class="language-python"><span class="k">class</span> <span class="nc">ReLU</span>:
+    <span class="k">def</span> <span class="nf">backward</span>(self, dout):
+        input_grad = dout.copy()
+        input_grad[self.mask] = <span class="mi">0</span>
+        <span class="k">return</span> input_grad</code></pre>
+    </figure>
     <p><code>ReLU.backward</code> (<code>src/activations.py</code>): <code>dout</code>의 복사본에서 Forward 때 저장한 <code>self.mask</code>의 자리만 0으로 바꿈. 지금 들어온 기울기가 음수인지로 판단하는 게 아님. A의 neuron 0 기울기는 음수여도 그대로 통과.</p>
     <pre><samp>z의 기울기 ≈ [[-0.134471,  0       ],
               [ 0,         0.365529]]</samp></pre>

@@ -35,8 +35,20 @@
     <h2 id="mean-title">2. 정답 칸에서 하나의 loss로</h2>
     <p class="lead">B의 정답은 클래스 1 → B의 loss는 <code>−log(P[1, 1]) ≈ 1.313262</code>.</p>
     <p>A의 정답은 클래스 0 → 같은 확률 배열에서 더 큰 확률을 선택하므로 더 작은 loss. 평균의 대상은 확률이 아니라 <strong>정답 확률에 <code>−log</code>를 적용한 값</strong>.</p>
-    <pre><code>y_prob[np.arange(batch_size), y_true]</code></pre>
-    <p>과제에서 정답 칸을 고르는 NumPy 식. <code>np.arange(batch_size)</code>는 행 번호 <code>[0, 1]</code>, <code>y_true</code>는 그 행에서 고를 열 번호 <code>[0, 1]</code>. 이 예제에서는 각각 <code>P[0, 0]</code>과 <code>P[1, 1]</code>을 선택.</p>
+    <p class="detail-line">아래 코드는 Note용으로 AI가 작성한 예제 구현. 과제 저장소에서 가져온 코드가 아님.</p>
+    <figure class="win">
+      <figcaption class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="source">src/losses.py</span></figcaption>
+      <pre class="hl"><code class="language-python"><span class="k">class</span> <span class="nc">SoftmaxWithLoss</span>:
+    <span class="k">def</span> <span class="nf">forward</span>(self, logits, y_true):
+        batch_size = logits.shape[<span class="mi">0</span>]
+        shifted = logits - logits.max(axis=<span class="mi">1</span>, keepdims=<span class="k">True</span>)
+        exp_scores = np.exp(shifted)
+        self.y_prob = exp_scores / exp_scores.sum(axis=<span class="mi">1</span>, keepdims=<span class="k">True</span>)
+        self.y_true = y_true
+        correct = self.y_prob[np.arange(batch_size), y_true]
+        <span class="k">return</span> -np.log(np.clip(correct, <span class="mi">1e-7</span>, <span class="mi">1.0</span>)).mean()</code></pre>
+    </figure>
+    <p><code>self.y_prob[np.arange(batch_size), y_true]</code>에서 <code>np.arange(batch_size)</code>는 행 번호 <code>[0, 1]</code>, <code>y_true</code>는 각 행에서 고를 열 번호 <code>[0, 1]</code>. 이 예제에서는 각각 <code>P[0, 0]</code>과 <code>P[1, 1]</code>을 선택.</p>
     <table>
       <thead><tr><th scope="col">범위</th><th scope="col">계산</th><th scope="col">loss</th></tr></thead>
       <tbody>
