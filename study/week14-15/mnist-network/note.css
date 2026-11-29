@@ -22,21 +22,22 @@ footer .note-links { margin-top: 0; }
 code, samp { overflow-wrap: anywhere; }
 pre { background: var(--surface-2); border-radius: 4px; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.6; }
 pre code, pre samp { padding: 0; background: transparent; font: inherit; }
-.win { border: 1px solid var(--line); border-radius: 10px; background: #fcfcfc; color: #3f464e; }
+/* Week 13 Ayu Light colors, darkened only where needed for text contrast. */
+.win { border: 1px solid var(--line); border-radius: 10px; background: #fcfcfc; color: #5c6166; }
 .win .bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px 0; }
 .win .lights { display: flex; flex: none; gap: 8px; }
 .win .lights i { width: 12px; height: 12px; border-radius: 50%; }
 .win .lights i:nth-child(1) { background: #ff5f56; }
 .win .lights i:nth-child(2) { background: #ffbd2e; }
 .win .lights i:nth-child(3) { background: #27c93f; }
-.win .source { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px var(--font-block, var(--font-code)); }
+.win .source { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #6f747b; font: 13px var(--font-block, var(--font-code)); }
 .win .hl { background: transparent; font-family: var(--font-block, var(--font-code)); }
-.win .k { color: #984209; }
-.win .nc { color: #125c94; }
-.win .nf { color: #805600; }
-.win .mi { color: #69459d; }
-.win .s { color: #446400; }
-.win .c1 { color: #58616c; }
+.win .k { color: #ab612a; }
+.win .nc { color: #2c79b1; }
+.win .nf { color: #9a6b00; }
+.win .mi { color: #8765aa; }
+.win .s { color: #5f7e00; }
+.win .c1 { color: #727478; }
 @media (prefers-color-scheme: dark) {
   .win { background: #1a1820; color: #f7f7f8; }
   .win .source { color: #b4aebd; }
