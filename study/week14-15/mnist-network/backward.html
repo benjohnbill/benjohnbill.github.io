@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MNIST Backward: 연결선과 출력에 돌아가는 기울기</title>
+<link rel="stylesheet" href="https://benjohnbill.github.io/assets/site.css">
+<link rel="stylesheet" href="note.css">
+</head>
+<body>
+<main class="wrap">
+  <a class="home" href="https://benjohnbill.github.io/">← 학습 기록</a>
+  <header>
+    <h1>Backward: 연결선과 출력에 돌아가는 기울기</h1>
+    <nav class="note-links" aria-label="MNIST Note 이동"><a href="../mnist-network-map.html">← 전체 지도</a></nav>
+  </header>
+
+  <section class="chapter" id="logits" aria-labelledby="logits-title">
+    <h2 id="logits-title">1. SoftmaxWithLoss: B의 정답 점수를 올리면</h2>
+    <p class="lead">B의 정답인 클래스 1 점수에 대한 기울기 <code>G[1, 1] = (0.268941 − 1) ÷ 2 ≈ −0.365529</code>.</p>
+    <p>음수라는 뜻: 다른 점수를 그대로 두고 B의 정답 점수만 조금 올리면 batch 평균 loss가 감소. 반대로 A의 클래스 1은 정답이 아니므로 <code>G[0, 1] = (0.268941 − 0) ÷ 2 ≈ 0.134471</code>.</p>
+    <p>샘플 하나의 loss는 <code>log(Σ exp(logits)) − 정답 점수</code>. 앞 항을 클래스 1 점수로 미분하면 클래스 1 확률, 뒤 항을 미분하면 정답인 행에서만 <code>−1</code>. batch 평균을 미분하므로 두 샘플의 값에 각각 <code>÷ 2</code> 적용.</p>
+    <p><code>SoftmaxWithLoss.backward</code> (<code>src/losses.py</code>): 저장해 둔 확률을 복사한 뒤 정답 칸만 1을 빼고 전체를 batch 크기로 나누는 규칙. <code>G</code>가 두 번째 Affine의 <code>dout</code>.</p>
+    <pre><samp>G ≈ [[-0.134471,  0.134471],
+     [ 0.365529, -0.365529]]</samp></pre>
+  </section>
+
+  <section class="chapter" id="affine2" aria-labelledby="affine2-title">
+    <h2 id="affine2-title">2. 두 번째 Affine: 기울기의 세 도착점</h2>
+    <p>받는 값은 <code>dout = G</code>. 사용하는 Forward 값은 두 번째 Affine의 입력 <code>h = [[1, 0], [0, 1]]</code>와 <code>W2 = [[1, 0], [2, 1]]</code>.</p>
+    <figure class="diagram">
+      <svg role="img" aria-labelledby="connections-title connections-desc" viewBox="0 0 336 168">
+        <title id="connections-title">클래스 1의 연결선과 출력</title>
+        <desc id="connections-desc">neuron 0과 1의 activation이 두 연결선을 따라 클래스 1 출력에 도착. W2[1,1]은 아래 연결선에, b2[1]은 출력에 속함.</desc>
+        <path d="M72 48 H130 Q138 48 138 56 V88 Q138 96 146 96 H230" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/>
+        <path d="M72 120 H230" fill="none" stroke="var(--s3)" stroke-width="3"/>
+        <rect x="12" y="32" width="60" height="32" rx="4" fill="none" stroke="var(--ink-2)"/>
+        <rect x="12" y="104" width="60" height="32" rx="4" fill="none" stroke="var(--s3)"/>
+        <rect x="230" y="76" width="94" height="64" rx="4" fill="none" stroke="var(--ink-2)"/>
+        <g fill="var(--ink)" font-family="var(--font-code)" font-size="15">
+          <text x="42" y="53" text-anchor="middle">h[0]</text><text x="42" y="125" text-anchor="middle">h[1]</text>
+          <text x="277" y="101" text-anchor="middle">logit[1]</text><text x="277" y="125" text-anchor="middle">b2[1]</text>
+          <text x="84" y="35">W2[0,1]</text><text x="84" y="145" fill="var(--s3)">W2[1,1]</text>
+        </g>
+      </svg>
+      <figcaption>클래스 1 출력으로 들어가는 연결선만 확대한 그림. 아래 계산에서 <code>h</code>는 그림의 두 activation을 샘플별로 담은 배열.</figcaption>
+    </figure>
+
+    <div class="example">
+      <h3>연결선: <code>dW2[1, 1]</code></h3>
+      <p><code>0×(+0.134471) + 1×(−0.365529) ≈ −0.365529</code>.</p>
+      <p><code>W2[1, 1]</code>을 <code>Δ</code>만큼 바꾸면 각 샘플의 클래스 1 점수는 <code>Δ × h[s, 1]</code>만큼 변함. A는 그 activation이 0이어서 기여하지 않고, B는 1이어서 기울기를 그대로 보탬.</p>
+      <pre><code>self.dW = forward_inputs.transpose() @ output_grads</code></pre>
+      <p><code>Affine.backward</code> (<code>src/layers.py</code>): <code>h.T @ G</code>의 각 칸이 같은 연결선에 대한 두 샘플의 기여를 합산. <code>self.dW</code>의 shape는 <code>W2</code>와 같음.</p>
+    </div>
+    <div class="example">
+      <h3>출력의 <code>b</code>: <code>db2[1]</code></h3>
+      <p><code>+0.134470711 − 0.365529289 ≈ −0.231059</code>.</p>
+      <p><code>b2[1]</code>은 같은 클래스의 두 점수에 그대로 더해지는 값. <code>h</code>를 곱할 이유가 없어 두 샘플의 같은 열만 합산. <code>G</code>는 이미 batch 크기로 나눈 값이므로 Affine에서 다시 평균 내지 않음.</p>
+      <pre><code>self.db = output_grads.sum(axis=0)</code></pre>
+      <p><code>axis=0</code>은 샘플을 모으는 축. 결과는 <code>b2</code>처럼 출력마다 한 칸.</p>
+    </div>
+    <div class="example">
+      <h3>이전 layer: A의 <code>h[0, 1]</code> 기울기</h3>
+      <p><code>(−0.134471)×2 + (+0.134471)×1 ≈ −0.134471</code>.</p>
+      <p>A의 neuron 1 activation을 <code>Δ</code>만큼 바꾸면 두 클래스의 점수는 각각 <code>Δ × W2[1, 0]</code>과 <code>Δ × W2[1, 1]</code>만큼 변함. 따라서 이번에는 <strong>한 샘플 안에서</strong> 두 출력의 기여를 합산. 위 그림에 나오지 않은 클래스 0의 연결선도 포함.</p>
+      <pre><code>input_grads = dout @ self.W.transpose()</code></pre>
+      <p><code>G @ W2.T</code>의 반환값은 <code>h</code>와 같은 shape. <code>dW</code>와 <code>db</code>는 Update가 쓸 값이고, <code>input_grads</code>는 다음 Backward 호출에서 ReLU가 받을 값.</p>
+      <pre><samp>h의 기울기 ≈ [[-0.134471, -0.134471],
+              [ 0.365529,  0.365529]]</samp></pre>
+    </div>
+  </section>
+
+  <section class="chapter" id="relu" aria-labelledby="relu-title">
+    <h2 id="relu-title">3. ReLU: Forward에서 막힌 자리</h2>
+    <p class="lead">A의 neuron 1에 돌아온 기울기 <code>−0.134471 → 0</code>.</p>
+    <p>Forward의 같은 자리에서 ReLU 입력은 <code>−1</code>이었음. 그 입력을 조금 바꿔도 여전히 음수라 activation은 0으로 그대로. 따라서 이 경로로는 loss를 바꿀 수 없어 첫 Affine에 0을 전달.</p>
+    <pre><code>input_grad[self.mask] = 0</code></pre>
+    <p><code>ReLU.backward</code> (<code>src/activations.py</code>): <code>dout</code>의 복사본에서 Forward 때 저장한 <code>self.mask</code>의 자리만 0으로 바꿈. 지금 들어온 기울기가 음수인지로 판단하는 게 아님. A의 neuron 0 기울기는 음수여도 그대로 통과.</p>
+    <pre><samp>z의 기울기 ≈ [[-0.134471,  0       ],
+              [ 0,         0.365529]]</samp></pre>
+  </section>
+
+  <section class="chapter" id="affine1" aria-labelledby="affine1-title">
+    <h2 id="affine1-title">4. 첫 Affine: 이미지 쪽 연결선</h2>
+    <p class="lead">입력 0에서 neuron 1로 가는 <code>dW1[0, 1] = 2×0 + 1×0.365529 ≈ 0.365529</code>.</p>
+    <p>이번 <code>Affine.backward</code>의 <code>self.x</code>는 activation이 아니라 원본 입력 <code>x</code>. <code>dout</code>은 ReLU가 넘긴 <code>z</code>의 기울기. A의 neuron 1 경로는 막혔으므로 입력 값이 2여도 이 연결선의 기울기에 기여하지 않음.</p>
+    <p>같은 방식으로 <code>dW1</code>과 <code>db1</code>을 구하고 입력에 대한 기울기를 반환. 기본 MNIST 모델에서는 입력 기울기의 shape가 <code>(B, 784)</code>지만 픽셀은 Update하지 않음. 제공된 <code>TwoLayerNet.backward</code>가 두 Affine의 <code>dW</code>와 <code>db</code>만 <code>model.grads</code>에 모아 Update로 전달.</p>
+  </section>
+
+  <section class="chapter" id="talk" aria-labelledby="talk-title">
+    <h2 id="talk-title">5. 발표 예제: <code>b2[1]</code>의 기울기를 직접 재기</h2>
+    <p>두 샘플과 나머지 값을 고정한 채 <code>b2[1]</code>만 조금 움직여 batch 평균 loss를 다시 계산. 두 점 사이의 평균 변화율을 <code>Affine.backward</code>가 구한 <code>db[1]</code>과 비교.</p>
+    <table>
+      <thead><tr><th scope="col"><code>b2[1]</code></th><th scope="col">batch 평균 loss</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>−0.001</code></th><td><samp data-trace="loss-minus">0.813492844388</samp></td></tr>
+        <tr><th scope="row"><code>+0.001</code></th><td><samp data-trace="loss-plus">0.813030727261</samp></td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th scope="col">계산 방법</th><th scope="col">loss의 기울기</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">loss 차이 ÷ 0.002</th><td><samp data-trace="numeric">−0.231058563</samp></td></tr>
+        <tr class="highlight"><th scope="row"><code>Affine.backward</code>의 <code>db[1]</code></th><td><samp data-trace="analytic">−0.231058579</samp></td></tr>
+      </tbody>
+    </table>
+    <p class="lead">반올림 전 두 값의 차이: 약 <code>1.51×10<sup>−8</sup></code>.</p>
+    <p>발표에서 보여줄 것: <code>b2[1]</code>을 올리면 두 샘플의 클래스 1 점수가 함께 올라감. 같은 칸의 loss 변화율을 직접 재니 A와 B의 기울기를 더한 값과 거의 일치.</p>
+    <p>이 비교에는 실제 <code>Affine</code>과 <code>ReLU</code>를 호출하고 softmax와 loss는 과제의 식을 사용. 제공된 <code>gradient_check()</code>도 수치 미분과 Backward 결과를 비교하지만, 이 예제가 전체 과제 검증의 통과 결과는 아님.</p>
+  </section>
+
+  <footer><nav class="note-links" aria-label="이전과 다음 단계"><a rel="prev" href="loss.html">← 이전: Loss</a><a rel="next" href="update.html">다음: Update →</a></nav></footer>
+</main>
+</body>
+</html>

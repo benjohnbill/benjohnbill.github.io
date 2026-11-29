@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MNIST Forward: 입력에서 logits까지</title>
+<link rel="stylesheet" href="https://benjohnbill.github.io/assets/site.css">
+<link rel="stylesheet" href="note.css">
+</head>
+<body>
+<main class="wrap">
+  <a class="home" href="https://benjohnbill.github.io/">← 학습 기록</a>
+  <header>
+    <h1>Forward: 입력에서 logits까지</h1>
+    <nav class="note-links" aria-label="MNIST Note 이동"><a href="../mnist-network-map.html">← 전체 지도</a></nav>
+  </header>
+
+  <section class="chapter" id="affine1" aria-labelledby="affine1-title">
+    <h2 id="affine1-title">1. 첫 Affine: 두 입력에서 neuron 하나로</h2>
+    <p>손계산용 예제는 입력 두 개, hidden layer의 neuron 두 개, 클래스 두 개. 이후 Note에서도 샘플 A는 0행, B는 1행.</p>
+    <table>
+      <thead><tr><th scope="col">샘플</th><th scope="col">입력</th><th scope="col">정답 클래스</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A</th><td><code>[2, 1]</code></td><td><code>0</code></td></tr>
+        <tr><th scope="row">B</th><td><code>[1, 2]</code></td><td><code>1</code></td></tr>
+      </tbody>
+    </table>
+    <p><code>W1 = [[1, −1], [−1, 1]]</code>, <code>b1 = [0, 0]</code>.</p>
+    <p class="lead">A에서 neuron 1로 들어오는 값 <code>z[0, 1] = 2×(−1) + 1×1 + 0 = −1</code>.</p>
+    <p>A의 두 입력에 neuron 1로 향하는 두 연결선의 weight를 각각 곱해서 더한 값. 마지막 <code>b1[1]</code>은 연결선이 아니라 neuron 1에 속하는 값.</p>
+    <pre><code>x @ self.W + self.b</code></pre>
+    <p><code>Affine.forward</code> (<code>src/layers.py</code>): <code>@</code>가 입력 한 행과 weight 한 열의 계산을 모든 행과 열에 반복. <code>+ self.b</code>는 같은 <code>b1</code>을 두 행에 더함. <code>self.x</code>에 남긴 입력은 Backward에서 weight의 기울기를 계산할 때 사용.</p>
+    <pre><samp>z = [[ 1, -1],
+     [-1,  1]]</samp></pre>
+  </section>
+
+  <section class="chapter" id="relu" aria-labelledby="relu-title">
+    <h2 id="relu-title">2. ReLU: 음수가 있던 칸</h2>
+    <p class="lead">A의 neuron 1에 들어온 <code>−1</code> → activation <code>h[0, 1] = 0</code>.</p>
+    <p>첫 Affine에서 값이 계산됐어도 ReLU를 지난 뒤 그 neuron이 다음 Affine에 넘기는 값은 0. A와 B는 각각 다른 neuron의 값을 남김. ReLU가 없다면 두 Affine은 하나의 Affine으로 합칠 수 있지만, ReLU를 사이에 두면 입력에 따라 통과하는 값이 달라짐.</p>
+    <pre><code>self.mask = x &lt;= 0
+activated_value[self.mask] = 0</code></pre>
+    <p><code>ReLU.forward</code> (<code>src/activations.py</code>): 여기서 <code>x</code>는 이미지가 아니라 첫 Affine이 넘긴 <code>z</code>. <code>mask[0, 1]</code>은 <code>True</code>. 같은 규칙을 전체 배열에 적용하되 입력은 보존하고 복사본만 수정. Backward에 남기는 것은 activation이 아니라 어느 칸을 막았는지 기록한 <code>self.mask</code>.</p>
+    <pre><samp>h = [[1, 0],
+     [0, 1]]</samp></pre>
+  </section>
+
+  <section class="chapter" id="affine2" aria-labelledby="affine2-title">
+    <h2 id="affine2-title">3. 두 번째 Affine: 클래스 1의 점수</h2>
+    <p><code>W2 = [[1, 0], [2, 1]]</code>, <code>b2 = [0, 0]</code>.</p>
+    <p class="lead">B의 클래스 1 점수 <code>logits[1, 1] = 0×0 + 1×1 + 0 = 1</code>.</p>
+    <p>같은 <code>Affine.forward</code>에 이번에는 픽셀 대신 <code>h</code>, <code>W1</code>과 <code>b1</code> 대신 <code>W2</code>와 <code>b2</code>를 넣는 계산. <code>W2[1, 1]</code>은 neuron 1에서 클래스 1 출력으로 가는 연결선, <code>b2[1]</code>은 두 샘플의 클래스 1 점수 양쪽에 더하는 값.</p>
+    <pre><samp>logits = [[1, 0],
+          [2, 1]]</samp></pre>
+    <p>제공된 <code>TwoLayerNet.forward</code>가 첫 Affine → ReLU → 두 번째 Affine 순서로 호출. Loss Note로 넘어가는 건 확률이 아닌 이 점수 배열.</p>
+  </section>
+
+  <section class="chapter" id="video" aria-labelledby="video-title">
+    <h2 id="video-title">4. 3Blue1Brown의 <code>Wa + b</code></h2>
+    <p>영상은 샘플 하나를 열 <code>a</code>로, 과제는 여러 샘플을 <code>x</code>의 행으로 배치. 샘플을 놓는 방향은 달라도 연결선의 weight를 입력에 곱해 더하는 계산은 동일.</p>
+    <p>영상의 <code>σ(Wa + b)</code> 전체가 <code>Affine</code>은 아님. 영상은 <code>Wa + b</code> 뒤에 sigmoid, 과제는 첫 Affine 뒤에 ReLU. 마지막 Affine의 logits를 확률로 바꾸는 일은 Loss 단계.</p>
+  </section>
+
+  <footer><nav class="note-links" aria-label="다음 단계"><a rel="next" href="loss.html">다음: Loss →</a></nav></footer>
+</main>
+</body>
+</html>
