@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MNIST 코드와 신경망 지도</title>
+<link rel="stylesheet" href="https://benjohnbill.github.io/assets/site.css">
+<style>
+  html { font-size: 19px; }
+  body { font-size: 1rem; word-break: keep-all; overflow-wrap: break-word; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 32px 16px 72px; display: flex; flex-direction: column; }
+  .wrap > * { min-width: 0; }
+  h1, h2, h3, h4, p, figure, pre { margin: 0; }
+  h1, h2, h3, h4 { font-family: var(--font-head); }
+  h1 { font-size: 1.95rem; line-height: 1.25; margin-top: 12px; }
+  h2 { font-size: 1.56rem; line-height: 1.35; }
+  h3 { font-size: 1.25rem; line-height: 1.4; }
+  h4 { font-size: 1rem; }
+  p { max-width: 69ch; }
+  p + p { margin-top: 14px; }
+  .lead { margin-top: 12px; font-size: 1.1rem; line-height: 1.75; }
+  .detail-line, figcaption, .source { font-size: .85rem; }
+  .source { margin-top: 7px; }
+  nav { display: flex; flex-wrap: wrap; column-gap: 18px; row-gap: 4px; margin-top: 12px; font-size: .85rem; }
+  nav a { padding-block: 4px; }
+  a { text-underline-offset: .18em; }
+  a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--s3); outline-offset: 3px; }
+  ::selection { background: var(--s3-soft); }
+  section { scroll-margin-top: 20px; }
+  .chapter { margin-top: 64px; }
+  code, samp { overflow-wrap: anywhere; }
+  pre { background: var(--surface-2); border-radius: 4px; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; line-height: 1.6; }
+  pre code { padding: 0; background: transparent; font-size: inherit; }
+  .train-map { margin-top: 14px; padding: clamp(12px, 2.4vw, 22px); border: 1px solid var(--line); border-radius: 4px; }
+  .map-top, .lane { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+  .map-top { justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .map-top a, .op a { font-weight: 600; }
+  .pill { display: inline-block; padding: 0 5px; border: 1px solid var(--line); border-radius: 3px; font: 600 .78rem/1.55 var(--font-code); }
+  .lane { margin: 18px 0 8px; }
+  .lane span { font: 400 .85rem/1.65 var(--font-body); }
+  .steps { display: grid; grid-template-columns: minmax(0, 1.05fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.55fr); gap: 18px; margin: 0; padding: 0; list-style: none; }
+  .op { position: relative; min-width: 0; padding: 7px 6px; border: 1px solid var(--line); border-radius: 3px; font-size: .85rem; line-height: 1.5; }
+  .op code, .map-top code { padding: 0; background: transparent; font-size: 1em; }
+  .op small, .op samp { display: block; font: inherit; }
+  .op samp { margin-top: 3px; }
+  .op:not(:last-child)::after { content: '→'; position: absolute; top: 34%; left: calc(100% + 2px); color: var(--ink); font: 600 14px/1 var(--font-code); }
+  .reverse .op { grid-row: 1; }
+  .reverse .op:not(:last-child)::after { content: '←'; left: auto; right: calc(100% + 2px); }
+  .reverse .op:nth-child(1) { grid-column: 5; }
+  .reverse .op:nth-child(2) { grid-column: 4; }
+  .reverse .op:nth-child(3) { grid-column: 3; }
+  .reverse .op:nth-child(4) { grid-column: 2; }
+  .reverse .op:nth-child(5) { grid-column: 1; }
+  .update-line { margin-top: 18px; padding-block: 9px; border-block: 1px solid var(--line); }
+  .update-line p { margin-top: 3px; }
+  .handoff { margin-top: 14px; }
+  .fixture { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .fixture p { margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 4px; }
+  .fixture code { display: block; }
+  .detail { margin-top: 32px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px; margin-top: 14px; align-items: start; }
+  .split > * { min-width: 0; }
+  .split h4 + pre, .split h4 + p, .split p + pre { margin-top: 8px; }
+  .split pre + p, .note { margin-top: 14px; }
+  figure.diagram { border-block: 1px solid var(--line); padding: 4px 0 10px; }
+  .diagram-scroll { max-width: 100%; overflow-x: auto; scrollbar-color: var(--line) var(--surface); }
+  .diagram svg { display: block; width: 100%; min-width: 336px; max-width: 420px; margin-inline: auto; --fg: var(--ink); --border: var(--line); --accent: var(--s3); }
+  table { width: 100%; margin-top: 10px; border-collapse: collapse; border: 1px solid var(--line); font-size: .85rem; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-weight: 600; padding-bottom: 5px; }
+  th, td { vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
+  th { font-weight: 600; }
+  .ln { display: block; }
+  .highlight { background: var(--s3-soft); font-weight: 600; }
+  .blocked { background: var(--s1-soft); }
+  .data { font-family: var(--font-code); }
+  .equation { margin-top: 14px; }
+  .talk { margin-top: 14px; padding: clamp(12px, 2.4vw, 22px); border: 1px solid var(--line); border-radius: 4px; }
+  .talk .split { margin-top: 0; }
+  .talk .note { max-width: none; }
+  footer { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 12px; }
+  @media (max-width: 760px) {
+    .steps { grid-template-columns: 1fr; gap: 15px; }
+    .steps.reverse .op { grid-area: auto; }
+    .steps .op:not(:last-child)::after { content: '↓'; inset: auto auto -15px 10px; }
+    .split { grid-template-columns: 1fr; }
+    .op { padding: 5px 9px; }
+    .op small, .op samp { display: inline; }
+    .op small { margin-right: 6px; }
+    .op samp { margin-left: 6px; }
+    pre { font-size: 14px; }
+  }
+  @media (max-width: 430px) {
+    .wrap { padding-inline: 12px; }
+    th, td { padding: 6px 4px; }
+  }
+  @media print {
+    .wrap { max-width: none; padding-block: 0; }
+    nav, footer { display: none; }
+    .train-map, figure, .talk { break-inside: avoid; }
+    .diagram svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="home" href="https://benjohnbill.github.io/">← 학습 기록</a>
+  <header>
+    <h1>MNIST 코드와 신경망 지도</h1>
+    <nav aria-label="이 페이지의 목차">
+      <a href="#batch">TODO 지도</a><a href="#trace">배열과 연결선</a><a href="#talk">발표 장면</a>
+    </nav>
+  </header>
+
+  <section class="chapter" id="batch" aria-labelledby="batch-title">
+    <h2 id="batch-title">1. 한 batch에서 맡은 TODO</h2>
+    <div class="train-map" aria-label="train의 한 batch에 들어가는 네 단계">
+      <div class="map-top">
+        <strong><a href="#update" data-todo="train"><code>train()</code></a> <span class="pill">TODO</span></strong>
+        <span class="detail-line">TODO = 직접 구현 범위. 작성 완료 여부와 별개</span>
+      </div>
+      <h3 class="lane">Forward와 Loss <span>입력에서 loss로 값 전달</span></h3>
+      <ol class="steps" aria-label="Forward와 Loss의 실행 순서">
+        <li class="op context"><small>제공 코드</small><code>iterate_minibatches()</code><samp>x_batch (B, 784)</samp></li>
+        <li class="op"><small>TODO ① 첫 Affine</small><a href="#affine" data-todo="Affine.forward"><code>Affine.forward</code></a><samp>hidden layer 입력 (B, 128)</samp></li>
+        <li class="op"><small>TODO</small><a href="#relu" data-todo="ReLU.forward"><code>ReLU.forward</code></a><samp>activation (B, 128)</samp></li>
+        <li class="op"><small>TODO ② 두 번째 Affine</small><a href="#affine" data-todo="Affine.forward"><code>Affine.forward</code></a><samp>logits (B, 10)</samp></li>
+        <li class="op"><small>TODO</small><a href="#loss" data-todo="SoftmaxWithLoss.forward"><code>SoftmaxWithLoss<wbr>.forward</code></a><samp>logits, y_batch → loss</samp></li>
+      </ol>
+      <h3 class="lane">Backward <span>loss에서 입력으로 기울기 전달</span></h3>
+      <ol class="steps reverse" aria-label="Backward의 실행 순서">
+        <li class="op"><small>TODO</small><a href="#loss" data-todo="SoftmaxWithLoss.backward"><code>SoftmaxWithLoss<wbr>.backward</code></a><samp>logits 기울기 (B, 10)</samp></li>
+        <li class="op"><small>TODO ② 두 번째 Affine</small><a href="#affine" data-todo="Affine.backward"><code>Affine.backward</code></a><samp>dW2, db2 저장</samp></li>
+        <li class="op"><small>TODO</small><a href="#relu" data-todo="ReLU.backward"><code>ReLU.backward</code></a><samp>막힌 자리의 기울기 = 0</samp></li>
+        <li class="op"><small>TODO ① 첫 Affine</small><a href="#affine" data-todo="Affine.backward"><code>Affine.backward</code></a><samp>dW1, db1 저장</samp></li>
+        <li class="op context"><small>반환값</small><code>input_grads</code><samp>입력 기울기 (B, 784)</samp></li>
+      </ol>
+      <div class="update-line">
+        <h3>Update <span class="pill">TODO</span></h3>
+        <p><code>model.grads</code> → <a href="#update" data-todo="SGD.update"><code>SGD.update</code></a> → <code>model.params</code>의 <code>W1</code>, <code>b1</code>, <code>W2</code>, <code>b2</code> 갱신</p>
+      </div>
+      <p class="detail-line handoff"><code>B</code> = batch에 들어 있는 이미지 수.<br>두 Affine은 같은 메서드를 사용. 첫 layer는 <code>W1, b1</code>, 마지막은 <code>W2, b2</code>.</p>
+    </div>
+
+    <div class="detail">
+      <h3>제공 코드의 역할</h3>
+      <table aria-label="제공 함수의 위치와 역할">
+        <thead><tr><th scope="col">함수</th><th scope="col">어느 값을 준비하거나 넘기나</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>load_mnist()</code></th><td>이미지와 정답 읽기<code class="ln">src/data.py:16</code></td></tr>
+          <tr><th scope="row"><code>iterate_minibatches()</code></th><td>이미지와 정답을 batch 단위로 반환<code class="ln">src/training.py:17</code></td></tr>
+          <tr><th scope="row"><code>TwoLayerNet.forward()</code></th><td>layer를 순서대로 호출해 <code>logits</code> 반환<code class="ln">src/network.py:83</code></td></tr>
+          <tr><th scope="row"><code>TwoLayerNet.backward()</code></th><td>layer를 역순으로 호출하고 <code>dW</code>와 <code>db</code>를 <code>model.grads</code>에 저장<code class="ln">src/network.py:102</code></td></tr>
+          <tr><th scope="row"><code>gradient_check()</code></th><td>직접 측정한 loss 변화율과 <code>backward</code> 결과 비교<code class="ln">src/training.py:94</code></td></tr>
+        </tbody>
+      </table>
+      <p class="detail-line note">기본 모델 기준. BatchNorm, Dropout, Adam은 제외.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="trace" aria-labelledby="trace-title">
+    <h2 id="trace-title">2. 배열의 한 칸과 신경망의 한 자리</h2>
+    <p class="lead">입력 두 개, hidden layer의 neuron 두 개, 클래스 두 개.<br>모든 표에서 같은 두 샘플을 같은 행에 배치.</p>
+    <div class="fixture" aria-label="두 샘플의 입력과 정답">
+      <p><strong>샘플 A (0행)</strong><code>x[0] = [2, 1], y[0] = 0</code></p>
+      <p><strong>샘플 B (1행)</strong><code>x[1] = [1, 2], y[1] = 1</code></p>
+    </div>
+    <p class="detail-line note">3Blue1Brown의 <code>σ(Wa + b)</code>에서 <code>Wa + b</code>에 대응하는 코드는 <code>x @ W + b</code>.<br>영상의 <code>σ</code>는 sigmoid. 이 모델에서는 첫 Affine 다음에 ReLU, 마지막 Affine의 logits 다음에 softmax.</p>
+
+    <section class="detail" id="affine" aria-labelledby="affine-title">
+      <h3 id="affine-title">Affine의 연결선과 <code>b</code></h3>
+      <div class="split">
+        <div>
+          <h4>코드에서 찾기</h4>
+          <p class="source"><code>Affine.forward</code>와 <code>Affine.backward</code><br><code>src/layers.py:39,57</code></p>
+          <pre><code>return x @ self.W + self.b
+
+self.dW = forward_inputs.transpose() @ output_grads
+self.db = output_grads.sum(axis=0)
+input_grads = dout @ self.W.transpose()</code></pre>
+          <p class="detail-line">첫 Affine: <code>W1 = [[1, −1], [−1, 1]]</code>, <code>b1 = [0, 0]</code>.<br>그림: 두 번째 Affine의 <strong>클래스 1 출력만 확대</strong>.</p>
+        </div>
+        <div>
+          <figure class="diagram">
+            <div class="diagram-scroll" tabindex="0" role="region" aria-label="Affine 연결선 그림">
+              <svg role="img" aria-labelledby="affine-slice-title affine-slice-desc" viewBox="0 0 336 176">
+                <title id="affine-slice-title">두 번째 Affine의 클래스 1 출력</title>
+                <desc id="affine-slice-desc">클래스 1 출력으로 들어가는 두 연결선. h 0에서 들어가는 선의 weight는 0, h 1에서 들어가는 선의 weight는 1. b2 1은 두 샘플의 클래스 1 출력에 더하는 수.</desc>
+                <path d="M72 56 H132 Q140 56 140 64 V96 Q140 104 148 104 H236" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/>
+                <path d="M72 128 H236" fill="none" stroke="var(--accent)" stroke-width="3"/>
+                <rect x="12" y="40" width="60" height="32" rx="4" fill="var(--surface)" stroke="var(--border)"/>
+                <rect x="12" y="112" width="60" height="32" rx="4" fill="var(--surface)" stroke="var(--accent)"/>
+                <rect x="236" y="84" width="88" height="64" rx="4" fill="var(--surface)" stroke="var(--accent)"/>
+                <g fill="var(--fg)" font-family="var(--font-code)" font-size="14">
+                  <text x="42" y="61" text-anchor="middle">h[0]</text><text x="42" y="133" text-anchor="middle">h[1]</text>
+                  <text x="280" y="109" text-anchor="middle">logit[1]</text><text x="280" y="132" text-anchor="middle">b2[1]</text>
+                  <text x="80" y="43" fill="var(--ink-2)">W2[0,1] = 0</text><text x="88" y="150" fill="var(--accent)">W2[1,1] = 1</text>
+                </g>
+              </svg>
+            </div>
+            <figcaption><code>W2[1,1]</code> = 강조한 선의 weight. <code>dW2[1,1]</code> = 그 weight의 기울기.<br><code>b2[1]</code> = 선의 값이 아니라 클래스 1 출력에 더하는 수.</figcaption>
+          </figure>
+          <table aria-label="두 샘플이 b2의 기울기에 기여하는 값">
+            <caption>두 샘플이 공유하는 <code>b2[1]</code></caption>
+            <thead><tr><th scope="col">샘플 행</th><th scope="col"><code>dout[s, 1]</code></th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A (0행)</th><td class="data" data-trace="g01">+0.134470711</td></tr>
+              <tr><th scope="row">B (1행)</th><td class="data" data-trace="g11">−0.365529289</td></tr>
+              <tr class="highlight"><th scope="row"><code>db2[1]</code></th><td class="data" data-trace="analytic">−0.231058579</td></tr>
+            </tbody>
+          </table>
+          <p class="detail-line note"><code>dout</code> = 이 layer의 출력에 대한 loss의 기울기.<br><code>sum(axis=0)</code> → 같은 출력 열에서 두 행의 기울기를 합산.<br><code>dW2[1,1]</code>에서는 각 샘플의 <code>h[1]</code>도 곱하므로 <code>h[1] = 0</code>인 A는 기여하지 않음.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail" id="relu" aria-labelledby="relu-title">
+      <h3 id="relu-title">ReLU의 Forward와 Backward</h3>
+      <div class="split">
+        <div>
+          <h4>코드에서 찾기</h4>
+          <p class="source"><code>ReLU.forward</code>와 <code>ReLU.backward</code><br><code>src/activations.py:23,43</code></p>
+          <pre><code>self.mask = x &lt;= 0
+activated_value[self.mask] = 0
+
+input_grad[self.mask] = 0</code></pre>
+          <p class="detail-line"><code>self.mask[s, j]</code> = 샘플 <code>s</code>에서 neuron <code>j</code>를 막는지 기록.<br><code>True</code> → 같은 자리의 activation과 기울기를 둘 다 0으로 설정.</p>
+        </div>
+        <table aria-label="ReLU의 neuron별 값과 Backward 기울기">
+          <caption>행 = 샘플, 열 = hidden layer의 neuron</caption>
+          <thead><tr><th scope="col">샘플</th><th scope="col">neuron 0</th><th scope="col">neuron 1</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A</th><td><code>1 → 1</code><br>기울기 유지</td><td class="blocked"><code>−1 → 0</code><br><code>True</code><br>기울기 0</td></tr>
+            <tr><th scope="row">B</th><td class="blocked"><code>−1 → 0</code><br><code>True</code><br>기울기 0</td><td><code>1 → 1</code><br>기울기 유지</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="detail" id="loss" aria-labelledby="loss-title">
+      <h3 id="loss-title">SoftmaxWithLoss의 logits와 loss</h3>
+      <div class="split">
+        <div>
+          <h4>TODO에서 만들 값</h4>
+          <p class="source"><code>SoftmaxWithLoss.forward</code>와 <code>SoftmaxWithLoss.backward</code><br><code>src/losses.py:29,55</code></p>
+          <p><strong>Forward:</strong> logits를 확률로 변환 → 정답 자리의 확률에 <code>−log</code> → 샘플별 loss의 평균.</p>
+          <p><strong>Backward:</strong> 확률 배열에서 정답 자리만 1을 빼고, 전체 배열을 batch 크기로 나눔. 두 번째 Affine이 이 배열을 <code>dout</code>으로 받는 구조.</p>
+          <p class="detail-line">두 번째 Affine: <code>W2 = [[1, 0], [2, 1]]</code>, <code>b2 = [0, 0]</code>.</p>
+        </div>
+        <div>
+          <table aria-label="샘플별 logits와 정답 클래스 확률 및 loss">
+            <caption>같은 확률, 서로 다른 정답 자리</caption>
+            <thead><tr><th scope="col">샘플</th><th scope="col">logits</th><th scope="col">정답 확률</th><th scope="col">loss</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A</th><td><code>[1, 0]</code></td><td class="highlight"><code>P[0,0] ≈ 0.731059</code></td><td class="data" data-trace="loss-a">0.313262</td></tr>
+              <tr><th scope="row">B</th><td><code>[2, 1]</code></td><td class="highlight"><code>P[1,1] ≈ 0.268941</code></td><td class="data" data-trace="loss-b">1.313262</td></tr>
+            </tbody>
+          </table>
+          <p class="equation">batch 평균 loss = <code data-trace="loss">0.813261687518</code>.<br><code>÷ 2</code>는 <code>SoftmaxWithLoss.backward</code>에서 한 번만 적용. Affine에서는 다시 나누지 않음.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail" id="update" aria-labelledby="update-title">
+      <h3 id="update-title">train과 SGD의 역할</h3>
+      <p class="source"><code>train()</code> (<code>src/training.py:39</code>)<br><code>SGD.update</code> (<code>src/optimizers.py:29</code>)</p>
+      <p class="note"><code>train()</code>: 제공된 반복문에서 Forward, Loss, Backward, Update를 연결.<br><code>SGD.update</code>: <code>학습률 × 기울기</code>를 빼서 <code>W</code>와 <code>b</code> 갱신. Affine과 <code>model.params</code>는 같은 배열을 공유하므로 새 배열로 바꾸지 않고 원래 배열 수정.</p>
+      <p class="detail-line note">3Blue1Brown 그림의 <code>−∇C</code> = 값을 움직일 방향.<br><code>model.grads</code> = 부호를 뒤집기 전의 기울기.</p>
+    </section>
+  </section>
+
+  <section class="chapter" id="talk" aria-labelledby="talk-title">
+    <h2 id="talk-title">3. 발표 장면: <code>b2[1]</code>에서 직접 잰 기울기</h2>
+    <p class="lead">두 샘플과 나머지 값을 고정한 채 <code>b2[1]</code>만 <code>−0.001</code>, <code>+0.001</code>로 바꿔 각각 loss 재계산.</p>
+    <div class="talk">
+      <div class="split">
+        <table aria-label="b2 1만 바꾼 두 경우의 평균 loss">
+          <caption>직접 잰 batch 평균 loss</caption>
+          <thead><tr><th scope="col"><code>b2[1]</code></th><th scope="col">loss</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" class="data">−0.001</th><td class="data" data-trace="loss-minus">0.813492844388</td></tr>
+            <tr><th scope="row" class="data">+0.001</th><td class="data" data-trace="loss-plus">0.813030727261</td></tr>
+          </tbody>
+        </table>
+        <table aria-label="두 방법으로 구한 b2 1의 기울기">
+          <caption>같은 자리의 기울기 비교</caption>
+          <thead><tr><th scope="col">방법</th><th scope="col">기울기</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">loss 차이 ÷ 0.002</th><td class="data" data-trace="numeric">−0.231058563</td></tr>
+            <tr class="highlight"><th scope="row"><code>Affine.backward</code>의 <code>db[1]</code></th><td class="data" data-trace="analytic">−0.231058579</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><strong>발표 멘트</strong><br>“<code>b2[1]</code> 하나를 올렸더니 두 샘플의 클래스 1 출력이 모두 올라갔습니다. loss 변화율을 재보니, 두 샘플이 보낸 기울기의 합과 거의 같았습니다.”</p>
+      <p class="detail-line note">실제 <code>Affine</code>과 <code>ReLU</code> 호출. softmax와 loss는 과제 명세의 식으로 별도 계산.<br>전체 MNIST 학습이나 <code>gradient_check()</code>의 통과 결과는 아님. 비교는 반올림 전의 수치 기준.</p>
+    </div>
+  </section>
+
+  <footer class="detail-line">근거: <code>mnist/README.md</code>, <code>mnist/src/</code> 작업본, <a href="https://benjohnbill.github.io/study/week14-15/nn-video1-quiz.html">3Blue1Brown 영상 토론 Note</a>.<br><a href="#batch">TODO 지도로 돌아가기</a></footer>
+</main>
+</body>
+</html>
