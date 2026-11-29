@@ -20,7 +20,6 @@
     <p>Backward에서 얻은 <code>model.grads["b2"][1] ≈ −0.231059</code>. <code>model.params["b2"][1]</code>은 아직 0.</p>
     <p class="lead">학습률 <code>lr = 0.1</code>이면 새 <code>b2[1] = 0 − 0.1×(−0.231059) ≈ 0.023106</code>.</p>
     <p>기울기가 음수여서 <code>b2[1]</code>을 조금 올리는 쪽이 이 batch의 loss를 줄이는 방향. 이번에는 기울기를 저장하는 데서 끝나지 않고 다음 Forward가 읽을 값을 바꿈.</p>
-    <p class="detail-line">아래 코드는 Note용으로 AI가 작성한 예제 구현. 과제 저장소에서 가져온 코드가 아님.</p>
     <figure class="win">
       <figcaption class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="source">src/optimizers.py</span></figcaption>
       <pre class="hl"><code class="language-python"><span class="k">class</span> <span class="nc">SGD</span>:
@@ -61,7 +60,6 @@
   <section class="chapter" id="train" aria-labelledby="train-title">
     <h2 id="train-title">5. <code>train()</code>: 한 batch에서 네 단계 연결</h2>
     <p>같은 두 샘플을 한 batch로 받으면 logits → loss → model.grads → 갱신된 model.params 순서.</p>
-    <p class="detail-line">아래 코드는 Note용으로 AI가 작성한 예제 구현. 과제 저장소에서 가져온 코드가 아님.</p>
     <figure class="win">
       <figcaption class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="source">src/training.py</span></figcaption>
       <pre class="hl"><code class="language-python"><span class="k">def</span> <span class="nf">train</span>(model, criterion, optimizer, x_train, y_train,

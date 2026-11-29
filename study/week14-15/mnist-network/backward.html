@@ -20,7 +20,6 @@
     <p class="lead">B의 정답인 클래스 1 점수에 대한 기울기 <code>G[1, 1] = (0.268941 − 1) ÷ 2 ≈ −0.365529</code>.</p>
     <p>음수라는 뜻: 다른 점수를 그대로 두고 B의 정답 점수만 조금 올리면 batch 평균 loss가 감소. 반대로 A의 클래스 1은 정답이 아니므로 <code>G[0, 1] = (0.268941 − 0) ÷ 2 ≈ 0.134471</code>.</p>
     <p>샘플 하나의 loss는 <code>log(Σ exp(logits)) − 정답 점수</code>. 앞 항을 클래스 1 점수로 미분하면 클래스 1 확률, 뒤 항을 미분하면 정답인 행에서만 <code>−1</code>. batch 평균을 미분하므로 두 샘플의 값에 각각 <code>÷ 2</code> 적용.</p>
-    <p class="detail-line">아래 코드는 Note용으로 AI가 작성한 예제 구현. 과제 저장소에서 가져온 코드가 아님.</p>
     <figure class="win">
       <figcaption class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="source">src/losses.py</span></figcaption>
       <pre class="hl"><code class="language-python"><span class="k">class</span> <span class="nc">SoftmaxWithLoss</span>:

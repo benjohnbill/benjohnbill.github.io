@@ -35,7 +35,6 @@
     <h2 id="mean-title">2. 정답 칸에서 하나의 loss로</h2>
     <p class="lead">B의 정답은 클래스 1 → B의 loss는 <code>−log(P[1, 1]) ≈ 1.313262</code>.</p>
     <p>A의 정답은 클래스 0 → 같은 확률 배열에서 더 큰 확률을 선택하므로 더 작은 loss. 평균의 대상은 확률이 아니라 <strong>정답 확률에 <code>−log</code>를 적용한 값</strong>.</p>
-    <p class="detail-line">아래 코드는 Note용으로 AI가 작성한 예제 구현. 과제 저장소에서 가져온 코드가 아님.</p>
     <figure class="win">
       <figcaption class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="source">src/losses.py</span></figcaption>
       <pre class="hl"><code class="language-python"><span class="k">class</span> <span class="nc">SoftmaxWithLoss</span>:
