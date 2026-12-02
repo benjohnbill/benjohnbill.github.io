@@ -216,8 +216,8 @@ The number of a token in the vocabulary. The model takes a list of token IDs, no
 _Avoid_: 토큰 번호, 번호 (alone), 인덱스
 
 **vocabulary**:
-The table of every token that the tokenizer knows, each with its token ID. Its size, `vocab_size`, is also the number of rows of the model's `tok_emb`.
-_Avoid_: 사전, 어휘, 단어장
+The table of every token that the tokenizer knows, each with its token ID. Its size is `vocab_size`: 4 special tokens + 256 byte tokens + the merge tokens. It is also the number of rows of `tok_emb`.
+_Avoid_: 사전 (it collides with 사전 학습), 어휘, 단어장
 
 **byte token**:
 A token that holds one byte, 0–255. Its token ID is the byte value + 4 (IDs 4–259).
@@ -233,7 +233,11 @@ _Avoid_: 쌍, 짝, 인접 쌍
 
 **BPE**:
 Byte pair encoding: the tokenizer that joins the most frequent pair into a new merge token again and again, until the vocabulary reaches its size or no pair occurs twice.
-_Avoid_: 바이트 페어 인코딩
+_Avoid_: 바이트 페어 인코딩, 토크나이저 (for BPE alone)
+
+**sample**:
+One (input, target) pair that `GPTDatasetV1` cuts from the list of token IDs: `dataset[i]`. Both rows have `max_length` tokens. The target row is the input row moved one token later. Not the sampling step of generation (picking one token by probability).
+_Avoid_: 조각, 샘플, 윈도, chunk
 
 **attention**:
 The step in a `TransformerBlock` where each token takes information from other tokens, with one weight for each token it reads. The weights of one row sum to 1.
@@ -248,8 +252,16 @@ A limit on the pick of the next token: only the k tokens with the largest logits
 _Avoid_: 상위 k개, 상위 k
 
 **embedding**:
-The first layer of the model: a table with one row per token ID. It gives each token a vector; training changes the values of the rows. In `LLM-from-scratch`, `tok_emb`.
+A table of trained vectors, one row per index. The model looks up the row of an index and uses it as the vector for that index. In `LLM-from-scratch`, the model starts with two: token embedding (`tok_emb`, one row per token ID) and position embedding (`pos_emb`, one row per position).
 _Avoid_: 임베딩, 벡터화
+
+**token embedding**:
+The table `tok_emb` (`vocab_size` rows, `emb_dim` columns) and the row it gives for one token ID: a vector for what the token is. The same token gives the same row at every position. Random at first, then trained.
+_Avoid_: 토큰 임베딩, 단어 벡터
+
+**position embedding**:
+The table `pos_emb` (`context_length` rows) and the row it gives for one position in a sample: a vector for where the token is. The model adds it to the token embedding, so the same token at two positions gives two vectors. Random at first, then trained.
+_Avoid_: 위치 임베딩, 위치 정보 (for the table)
 
 **label**:
 The correct answer attached to one example. In `mnist`, the digit 0–9; in pretraining, the next token of the text.
