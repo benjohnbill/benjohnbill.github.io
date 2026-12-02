@@ -90,7 +90,9 @@ reader the voice differs (user decided 2026-11-11).
 - Banned words and shapes (AI slop): emoji, "Q1–Q5 궁금증" sections, empty
   memo sections, grids of six cards, family metaphors ("세 형제"), "뼈대",
   internal tool names in prose. File paths stay as they are.
-- Run `node ~/.claude/skills/kill-ai-slop/scripts/scan.mjs <dir>` after edits.
+- Run `tools/check-text.py <file>` after edits. It finds forms of address and
+  emoji; the site pre-push hook runs it too and refuses a push with a hit. The
+  other bans above need a reader.
 
 ### Spacing and numbered items — Default (user said 2026-11-20)
 
@@ -128,5 +130,6 @@ panes with vertical scroll, horizontal scroll in code panes.
    horizontal scroll. Then run `~/.claude/scripts/page-check/page-check <file>`
    and fix each Block before any push: it sees clipped content that a headless
    screenshot hides.
-2. Slop scan (section 5).
+2. Text check (section 5): `tools/check-text.py <file>`, then read for the
+   other section 5 bans.
 3. Copy the original byte-for-byte to `study/weekNN/` (Site rules: Copies).
