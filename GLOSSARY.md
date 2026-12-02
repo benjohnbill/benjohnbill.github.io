@@ -204,3 +204,73 @@ _Avoid_: 모양, 형상, 차원
 **loss**:
 One number that tells how far the predictions are from the correct labels. Training makes it smaller.
 _Avoid_: 손실, 오차, 비용
+
+### LLM (week14-15)
+
+**token**:
+One unit of text that the model reads or writes. In `LLM-from-scratch`, a token is a run of UTF-8 bytes.
+_Avoid_: 토큰, 단어 (for a token)
+
+**token ID**:
+The number of a token in the vocabulary. The model takes a list of token IDs, not text.
+_Avoid_: 토큰 번호, 번호 (alone), 인덱스
+
+**vocabulary**:
+The table of every token that the tokenizer knows, each with its token ID. Its size, `vocab_size`, is also the number of rows of the model's `tok_emb`.
+_Avoid_: 사전, 어휘, 단어장
+
+**byte token**:
+A token that holds one byte, 0–255. Its token ID is the byte value + 4 (IDs 4–259).
+_Avoid_: 바이트 토큰, 기본 토큰
+
+**merge token**:
+A token that BPE makes from one pair. Its bytes are the bytes of the two tokens, in order. Its IDs start at 260.
+_Avoid_: 병합 토큰, 합친 토큰
+
+**pair**:
+Two tokens next to each other in a list of token IDs, in that order.
+_Avoid_: 쌍, 짝, 인접 쌍
+
+**BPE**:
+Byte pair encoding: the tokenizer that joins the most frequent pair into a new merge token again and again, until the vocabulary reaches its size or no pair occurs twice.
+_Avoid_: 바이트 페어 인코딩
+
+**attention**:
+The step in a `TransformerBlock` where each token takes information from other tokens, with one weight for each token it reads. The weights of one row sum to 1.
+_Avoid_: 어텐션, 주의 집중
+
+**temperature**:
+The number that divides the logits before softmax when the model picks the next token. Above 1 it flattens the probabilities; below 1 it sharpens them. The order of the tokens stays.
+_Avoid_: 온도
+
+**top-k**:
+A limit on the pick of the next token: only the k tokens with the largest logits stay, and the others get probability 0.
+_Avoid_: 상위 k개, 상위 k
+
+**embedding**:
+The first layer of the model: a table with one row per token ID. It gives each token a vector; training changes the values of the rows. In `LLM-from-scratch`, `tok_emb`.
+_Avoid_: 임베딩, 벡터화
+
+**label**:
+The correct answer attached to one example. In `mnist`, the digit 0–9; in pretraining, the next token of the text.
+_Avoid_: 레이블, 라벨, 정답 (for a label)
+
+**pretraining**:
+Training on plain text, where each next token is the label. No person writes the labels.
+_Avoid_: 사전 학습, 프리트레이닝
+
+**fine-tuning**:
+Further training of a pretrained model on a small set of examples with labels written for one task. In `LLM-from-scratch`, NSMC reviews with a 0 or 1 sentiment label (Day 8).
+_Avoid_: 미세 조정, 미세 튜닝, 파인튜닝
+
+**cross entropy**:
+The loss that `calc_loss_batch` computes: minus the log of the probability that the model gives to the correct token.
+_Avoid_: 교차 엔트로피, 크로스 엔트로피
+
+**causal mask**:
+The mask that hides every later token from a token in attention, so each token reads only itself and the tokens before it.
+_Avoid_: 인과 마스크, 마스크 (alone)
+
+**RLHF**:
+Reinforcement learning from human feedback: training after fine-tuning in which people rank the model's answers and the model learns to give the higher-ranked ones. `LLM-from-scratch` does not use it.
+_Avoid_: 인간 피드백 강화학습, 강화학습 (for RLHF)
