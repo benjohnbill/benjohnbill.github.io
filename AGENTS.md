@@ -35,6 +35,7 @@ Hand-written static HTML served from `main` by GitHub Pages. No build step.
   (`pdftoppm -r 300`, `ffmpeg -ss 4`). First: `projects/herz/` from
   `benjohnbill/maeum-mirror`.
 - **Card text.** A card or Folder description is one line on desktop (user said 2026-11-20). A title names the topic plainly; no metaphor titles.
+- **Address.** A published page addresses no one: no form of address such as 오라버니, in body text, captions, or alt text (user said 2026-12-02).
 - **Cards.** One `<a class="card">` per page in `index.html`, inside its
   week's group, with `data-week`, `data-topic` (exactly one: 알고리즘,
   시스템, C언어, 웹, AI; a new topic also needs a title-color rule), `data-kind`
