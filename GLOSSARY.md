@@ -147,7 +147,7 @@ _Avoid_: 워커, thread (for a Worker of any model), handler
 
 ### Neural networks (week14-15)
 
-In these pages, "layer" means a neural network layer, not a crawler-defense layer.
+In these pages, "layer" means a neural network layer, not a crawler-defense layer. Two terms here are Korean, 이미지 샘플 and 픽셀 밝기: `mnist` has no code name for them (`AGENTS.md`, "Terms").
 
 **neuron**:
 One unit of a layer. It holds one number for each input image: its activation.
@@ -196,6 +196,14 @@ _Avoid_: 소프트맥스
 **batch**:
 The images that one forward pass handles together. In `mnist`, they are the rows of `x`: `(batch_size, 784)`.
 _Avoid_: 배치, 묶음
+
+**이미지 샘플**:
+One image in a batch: one row of `x` and of every array computed from it. The hand-calculation Notes use three, A, B, and C.
+_Avoid_: 샘플 (alone), 입력, data point
+
+**픽셀 밝기**:
+The value of one pixel of an 이미지 샘플: one column of `x`. MNIST scales it to 0–1 (`src/data.py` divides by 255). The hand-calculation Notes use small integers.
+_Avoid_: 입력, 입력값, pixel value
 
 **shape**:
 The size of each axis of a NumPy array, for example `(784, 128)`.

@@ -86,7 +86,9 @@ Hand-written static HTML served from `main` by GitHub Pages. No build step.
   particles to the English word ("client가", "RST를"). Never translate a
   term; each entry's `_Avoid_` line lists the Korean words to avoid. A new
   term goes into `GLOSSARY.md` before the page uses it (user said
-  2026-11-20).
+  2026-11-20). Exception: a `mnist` term with no name in the code or in
+  `statement-1326.md` uses the book's Korean term (user said 2026-11-26).
+  `GLOSSARY.md` lists each such term in "Neural networks (week14-15)".
 - **Shared CSS.** Every written page (the index and the notes; not the decks)
   links `https://benjohnbill.github.io/assets/site.css` by absolute URL, so an
   original opened from disk gets it too. It holds the color tokens (light and
