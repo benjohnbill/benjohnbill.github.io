@@ -35,6 +35,16 @@
   --t-alg:#ABA0F4; --t-sys:#3EBDAA; --t-c:#DF9C63; --t-web:#F28DB2; --t-ai:#79B0EA;
 }}
 
+/* VS Code Ayu Light: ayu-theme/vscode-ayu/ayu-light.json (blob 001ae6b).
+   Code windows can retain their own dark and higher-contrast palettes. */
+@media (prefers-contrast: no-preference), (prefers-contrast: less) { :root {
+  --ayu-light-bg:#fcfcfc; --ayu-light-fg:#020a12a3; --ayu-light-selection:#035bd626;
+  --ayu-light-keyword:#fa8532; --ayu-light-operator:#f2a191;
+  --ayu-light-class:#22a4e6; --ayu-light-builtin-type:#55b4d4;
+  --ayu-light-function:#eba400; --ayu-light-property:#f07171;
+  --ayu-light-literal:#a37acc; --ayu-light-string:#86b300; --ayu-light-comment:#adaeb1;
+} }
+
 *{box-sizing:border-box}
 body{margin:0; background:var(--bg); color:var(--ink);
   font-family:var(--font-body); font-size:17px; line-height:1.85;

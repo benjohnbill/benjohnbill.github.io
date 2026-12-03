@@ -42,6 +42,9 @@ only when they are edited for another reason.
 
 Fonts come from the three slots in `site.css`: `--font-head`, `--font-body`,
 `--font-code`. A chip or label uses the code slot.
+Syntax-highlighted code windows use the official Ayu Light colors from
+`site.css`. Use its `--ayu-light-*` tokens instead of copying the palette.
+Existing dark and higher-contrast code styles stay separate.
 
 ## 2. Color — Keep
 
