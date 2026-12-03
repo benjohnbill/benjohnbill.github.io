@@ -1,0 +1,50 @@
+/* Carbon code window. Markup comes only from tools/code_window.py.
+   Rule: DESIGN.md "Code windows". Light: official Ayu Light tokens from site.css.
+   Dark: orchid (~/.config/nvim/colors/orchid.lua). */
+.win { margin: 20px 0; border: 1px solid #ececec; border-radius: 10px; background: var(--ayu-light-bg, #fcfcfc);
+  box-shadow: 0 10px 28px rgba(30, 40, 60, .10), 0 2px 6px rgba(0, 0, 0, .05); overflow: hidden; }
+.win .bar { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; padding: 10px 14px 0; margin: 0; }
+.win .lights { display: flex; gap: 8px; }
+.win .lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+.win .lights i:nth-child(1) { background: #ff5f56; }
+.win .lights i:nth-child(2) { background: #ffbd2e; }
+.win .lights i:nth-child(3) { background: #27c93f; }
+.win .source { grid-column: 2; min-width: 0; text-align: center; color: #8a9199; font: 13px/1.4 var(--font-block); white-space: pre-wrap; overflow-wrap: anywhere; }
+.win pre.hl { margin: 0; padding: .9rem 1.2rem 1.1rem; border-radius: 0; background: transparent; overflow: visible;
+  color: var(--ayu-light-fg, #5c6166); font: 16px/1.6 var(--font-block); white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; }
+.win pre.hl code { padding: 0; background: transparent; font: inherit; }
+.win ::selection { background: var(--ayu-light-selection, #ffe7a3); }
+.win mark { background: #fff1c2; color: inherit; padding: 0 2px; margin: 0 -2px; border-radius: 2px; }
+.hl :is(.k, .kd, .kn, .kr, .kt, .cp, .cpf) { color: var(--ayu-light-keyword, #ab612a); }
+.hl :is(.o, .ow) { color: var(--ayu-light-operator, #a74646); }
+.hl .nc { color: var(--ayu-light-class, #2c79b1); }
+.hl .nb { color: var(--ayu-light-builtin-type, #2c79b1); }
+.hl :is(.nf, .nd) { color: var(--ayu-light-function, #9a6b00); }
+.hl .py { color: var(--ayu-light-property, #a74646); }
+.hl :is(.no, .kc, .m, .mi, .mf, .mh, .mo) { color: var(--ayu-light-literal, #8765aa); }
+.hl :is(.s, .s1, .s2, .sa, .sc, .sd, .se, .si) { color: var(--ayu-light-string, #5f7e00); }
+.hl :is(.c, .c1, .cm, .ch, .cs) { color: var(--ayu-light-comment, #727478); font-style: italic; }
+.hl :is(.p, .n, .nv, .bp) { color: inherit; }
+.hl .b0 { color: #399ee6; }
+.hl .b1 { color: #d4a000; }
+.hl .b2 { color: #a37acc; }
+@media (max-width: 760px) { .win pre.hl { font-size: 14px; } }
+@media (prefers-color-scheme: dark) {
+  .win { background: #1a1820; border-color: #26232e; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+  .win .source { color: #8d8796; }
+  .win pre.hl { color: #f7f7f8; }
+  .win mark { background: #3b3424; }
+  .hl :is(.k, .kd, .kn, .kr, .kt, .cp, .cpf) { color: #bf8fef; }
+  .hl :is(.nc, .nb) { color: #ef8f93; }
+  .hl :is(.nf, .nd) { color: #ef8fd7; }
+  .hl :is(.n, .nv, .bp) { color: #f7f7f8; }
+  .hl .py { color: #e7c0da; }
+  .hl :is(.no, .kc) { color: #e7c5c0; }
+  .hl :is(.m, .mi, .mf, .mh, .mo) { color: #efb78f; }
+  .hl :is(.s, .s1, .s2, .sa, .sc, .sd, .se, .si) { color: #8fef8f; }
+  .hl :is(.c, .c1, .cm, .ch, .cs) { color: #c7b6d8; }
+  .hl :is(.o, .ow, .p) { color: #e4c0e7; }
+  .hl .b0 { color: #179fff; }
+  .hl .b1 { color: #ffd700; }
+  .hl .b2 { color: #da70d6; }
+}
