@@ -104,7 +104,8 @@ Hand-written static HTML served from `main` by GitHub Pages. No build step.
   3. Color marks meaning only. Page accent tokens and their `-soft` fills
      stay as they are.
   4. No shadows and no large corner radii on outer boxes. One line is the
-     only surface cue.
+     only surface cue. Exception: a code window keeps its Carbon shadow and
+     10px radius (DESIGN.md section 3a).
   5. Each note starts its `.wrap` (or `.page`) with
      `<a class="home" href="https://benjohnbill.github.io/">← 학습 기록</a>`.
   A page with its own token names keeps the names and points them at site

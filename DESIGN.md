@@ -42,9 +42,7 @@ only when they are edited for another reason.
 
 Fonts come from the three slots in `site.css`: `--font-head`, `--font-body`,
 `--font-code`. A chip or label uses the code slot.
-Syntax-highlighted code windows use the official Ayu Light colors from
-`site.css`. Use its `--ayu-light-*` tokens instead of copying the palette.
-Existing dark and higher-contrast code styles stay separate.
+Code windows: section 3a.
 
 ## 2. Color — Keep
 
@@ -61,6 +59,32 @@ Existing dark and higher-contrast code styles stay separate.
 
 Box rules 1–5 in `AGENTS.md` § Site rules. In short: outer box = `1px solid
 var(--line)`, no fill; fill one level in only; no shadow, no large radius.
+Exception: a code window (section 3a) keeps its Carbon shadow and 10px radius.
+
+## 3a. Code windows — Keep (user decided 2026-12-04)
+
+- Every listing of source code on a written page is a Carbon code window. This
+  includes a file excerpt and a code block in a language. Logs and terminal
+  output stay as a plain `pre`.
+- Markup comes only from `tools/code_window.py`:
+  `code_window(code, language, source, marks)` from a build script, or its CLI
+  for a hand-written page. Never write the spans by hand.
+- Style comes only from `assets/code-window.css`, linked by absolute URL right
+  after `site.css`. A page adds no `.win` or `.hl` rules.
+
+| Part | Look |
+|---|---|
+| Frame | 10px radius, `#ececec` line, the two-layer shadow |
+| Lights | `#ff5f56 #ffbd2e #27c93f` |
+| Title | centered; the file path, or the language name when there is no file |
+| Font | `--font-block`, 16px/1.6; 14px at 760px or less |
+| Wrap | long lines wrap; no horizontal scroll, no scroll hint |
+| Light colors | Ayu Light `--ayu-light-*` from `site.css`; comments italic; brackets `b0..b2` by depth |
+| Dark colors | orchid |
+| Marked lines | `<mark>` by line number |
+
+Reference page: `study/week13/mini-webserver/lessons/l2-clienthello-fingerprint.html`.
+Check: `tools/check-code-window.py <file>`. The pre-push hook runs it too.
 
 ## 4. Gray text — Keep
 
@@ -134,5 +158,6 @@ panes with vertical scroll, horizontal scroll in code panes.
    and fix each Block before any push: it sees clipped content that a headless
    screenshot hides.
 2. Text check (section 5): `tools/check-text.py <file>`, then read for the
-   other section 5 bans.
+   other section 5 bans. Code window check (section 3a):
+   `tools/check-code-window.py <file>`.
 3. Copy the original byte-for-byte to `study/weekNN/` (Site rules: Copies).
