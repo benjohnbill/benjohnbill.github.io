@@ -315,6 +315,18 @@ _Avoid_: 교차 엔트로피, 크로스 엔트로피
 The mask that hides every later token from a token in attention, so each token reads only itself and the tokens before it.
 _Avoid_: 인과 마스크, 마스크 (alone)
 
+**multi-head attention**:
+Attention that splits each **query**, **key**, and **value** vector into `H` equal parts (heads, `head_dim = d_out / H` features each), runs attention once per head, then joins the parts and mixes them with `out_proj`. In `LLM-from-scratch`, `MultiHeadAttention.forward` (Day 5).
+_Avoid_: 멀티헤드 어텐션, 다중 헤드
+
+**one-hot**:
+A vector as long as the vocabulary with a 1 at one token ID and 0 everywhere else. Multiplying it by `tok_emb` gives the row of that token ID; the code looks the row up instead.
+_Avoid_: 원핫, 원-핫 벡터
+
+**hyperparameter**:
+A number that a person sets before training and that training does not change, such as `emb_dim`, `n_heads`, `context_length`, or the learning rate.
+_Avoid_: 하이퍼파라미터, 초매개변수
+
 **RLHF**:
 Reinforcement learning from human feedback: training after fine-tuning in which people rank the model's answers and the model learns to give the higher-ranked ones. `LLM-from-scratch` does not use it.
 _Avoid_: 인간 피드백 강화학습, 강화학습 (for RLHF)
