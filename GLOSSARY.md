@@ -190,7 +190,7 @@ The output of the last `Affine`: one score per class, not a probability. It can 
 _Avoid_: 로짓, 점수 벡터
 
 **softmax**:
-The function that turns one row of logits into probabilities that sum to 1. It keeps the order of the values.
+The function that turns a group of scores into nonnegative weights that sum to 1. It keeps the order of the values.
 _Avoid_: 소프트맥스
 
 **batch**:
@@ -248,8 +248,32 @@ One (input, target) pair that `GPTDatasetV1` cuts from the list of token IDs: `d
 _Avoid_: 조각, 샘플, 윈도, chunk
 
 **attention**:
-The step in a `TransformerBlock` where each token takes information from other tokens, with one weight for each token it reads. The weights of one row sum to 1.
+The step in a `TransformerBlock` that gives each **token** an output vector built from the **value** vectors of the tokens it can read. Each **query** has a row of **attention weight** values.
 _Avoid_: 어텐션, 주의 집중
+
+**query**:
+The vector used to score which tokens the current **token** will read.
+_Avoid_: 질의, 쿼리
+
+**key**:
+The vector used to score how well a **token** matches a **query**.
+_Avoid_: 키
+
+**value**:
+The vector a **token** supplies to the weighted sum in **attention**.
+_Avoid_: 값 벡터
+
+**attention score**:
+A score from comparing a **query** with a **key**, before **softmax**.
+_Avoid_: 어텐션 점수
+
+**attention weight**:
+One **softmax** output for one **query** and one **key**, before **dropout**. All weights for the same query sum to 1.
+_Avoid_: 어텐션 가중치
+
+**dropout**:
+A training operation that randomly sets elements to zero and rescales the rest to preserve the expected value. In **attention**, the weighted sum can use these changed weights.
+_Avoid_: 드롭아웃
 
 **temperature**:
 The number that divides the logits before softmax when the model picks the next token. Above 1 it flattens the probabilities; below 1 it sharpens them. The order of the tokens stays.
