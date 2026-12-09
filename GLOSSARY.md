@@ -245,7 +245,7 @@ _Avoid_: 바이트 페어 인코딩, 토크나이저 (for BPE alone)
 
 **sample**:
 One (input, target) pair that `GPTDatasetV1` cuts from the list of token IDs: `dataset[i]`. Both rows have `max_length` tokens. The target row is the input row moved one token later. Not the sampling step of generation (picking one token by probability).
-_Avoid_: 조각, 샘플, 윈도, chunk
+_Avoid_: 조각 (for a sample), 샘플, 윈도, chunk
 
 **attention**:
 The step in a `TransformerBlock` that gives each **token** an output vector built from the **value** vectors of the tokens it can read. Each **query** has a row of **attention weight** values.
