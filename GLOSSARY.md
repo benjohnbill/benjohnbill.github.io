@@ -376,8 +376,12 @@ The largest minus the smallest value of one measure over runs that differ only i
 _Avoid_: 흔들림, 오차, 노이즈
 
 **independent variable**:
-What an experiment changes on purpose between runs, to see its effect. In these experiments: the epochs, the size of the training text, tokens seen, or `vocab_size`. Everything else stays the same, except the seed.
+What an experiment changes on purpose between runs, to see its effect. In these experiments: the epochs, the dataset size, tokens seen, or `vocab_size`. Everything else stays the same, except the seed.
 _Avoid_: 바꾼 설정, 설정 (alone), 실험 변수, 조작 변수
+
+**dataset size**:
+The number of characters of training text that the model trains on: the first 100,000 characters of `nsmc_lm_train.txt` (Light) or all 1,378,687. Not the text that BPE counts to build the vocabulary.
+_Avoid_: 학습 글 크기, 데이터 양, 글의 양
 
 **dependent variable**:
 What an experiment measures in each run, such as the broken character share, the repetition rate, or val loss.
