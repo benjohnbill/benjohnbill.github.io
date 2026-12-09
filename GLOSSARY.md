@@ -343,6 +343,10 @@ _Avoid_: 하이퍼파라미터, 초매개변수
 One number inside the model that training changes, such as one entry of a weight matrix or of `tok_emb`. The parameter count is the model size.
 _Avoid_: 파라미터, 매개변수, 가중치 (for all parameters)
 
+**training step**:
+One update of the parameters: take one batch of token windows from the training text, compute the loss, run backward, and change every parameter once. One epoch is as many training steps as the training text has batches (392 for Basic).
+_Avoid_: 스텝, 학습 단계, 반복 (for one update)
+
 **epoch**:
 One pass of training over the whole training text.
 _Avoid_: 에폭, 회차
@@ -366,6 +370,10 @@ _Avoid_: 과적합, 외우기
 **underfitting**:
 The state in which train loss itself stays high: the model does not yet predict even its training text well.
 _Avoid_: 과소적합, 학습 부족
+
+**early stopping**:
+Training that measures val loss at fixed intervals, stops when val loss no longer falls, and keeps the parameters from the point where val loss was lowest.
+_Avoid_: 조기 종료, 조기 멈춤, 일찍 멈추기
 
 **seed**:
 The start number of the random number generator. It fixes the first weights, the batch order, and the positions that dropout zeroes. The same settings with the same seed give the same result.
@@ -399,6 +407,10 @@ _Avoid_: 잔차 연결, 지름길, 스킵 연결
 In a generated text, the share of 3-token groups that already appeared earlier in the same text. 0 means no repeat.
 _Avoid_: 반복률, 반복 비율
 
+**no-answer**:
+An output that does not answer the question: the model continues another kind of text (a review, a line of dialogue) instead. Problem 4 in the `LLM-from-scratch` README.
+_Avoid_: 무응답, 답 안 함, 동문서답
+
 **RLHF**:
 Reinforcement learning from human feedback: training after fine-tuning in which people rank the model's answers and the model learns to give the higher-ranked ones. `LLM-from-scratch` does not use it.
 _Avoid_: 인간 피드백 강화학습, 강화학습 (for RLHF)
@@ -418,6 +430,14 @@ _Avoid_: 계산 예산, CPU 시간 한계, 시간 한계
 **compute-optimal training**:
 Training that splits a fixed compute budget between the parameter count and tokens seen so that the loss is lowest. Both grow at the same rate.
 _Avoid_: 최적 학습, 계산 최적
+
+**Light**:
+The smaller of the two model scales that the template defines: `vocab_size` 1,000, context 64, `emb_dim` 128, 4 heads, 2 layers. The stage 1 experiments start from it.
+_Avoid_: 라이트, 경량 모델, 작은 모델
+
+**Basic**:
+The larger of the two model scales that the template defines: `vocab_size` 3,000, context 128, `emb_dim` 192, 6 heads, 4 layers.
+_Avoid_: 베이직, 기본 모델, 큰 모델
 
 **training from scratch**:
 Training that starts from random parameters. The Light model trains from scratch.
