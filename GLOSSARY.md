@@ -375,6 +375,14 @@ _Avoid_: 시드, 랜덤 시드값
 The largest minus the smallest value of one measure over runs that differ only in their seed. A difference smaller than the seed spread does not count as a change.
 _Avoid_: 흔들림, 오차, 노이즈
 
+**independent variable**:
+What an experiment changes on purpose between runs, to see its effect. In these experiments: the epochs, the size of the training text, tokens seen, or `vocab_size`. Everything else stays the same, except the seed.
+_Avoid_: 바꾼 설정, 설정 (alone), 실험 변수, 조작 변수
+
+**dependent variable**:
+What an experiment measures in each run, such as the broken character share, the repetition rate, or val loss.
+_Avoid_: 결과값, 지표 (alone), 종속 변수
+
 **LayerNorm**:
 The step that shifts and scales each token vector to mean 0 and variance 1, then rescales and shifts it with trained values. In `TransformerBlock`, these are `norm1` and `norm2`. After the last block, it is `final_norm`.
 _Avoid_: 층 정규화, 정규화 (alone)
