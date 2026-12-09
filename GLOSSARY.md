@@ -372,7 +372,7 @@ The start number of the random number generator. It fixes the first weights, the
 _Avoid_: 시드, 랜덤 시드값
 
 **seed spread**:
-The largest minus the smallest value of one measure over runs that differ only in their seed. A difference smaller than the seed spread does not count as a change.
+The largest minus the smallest value of one measure over runs that differ only in their seed. Two settings differ only when every seed of one gives a lower value than every seed of the other: their ranges do not overlap.
 _Avoid_: 흔들림, 오차, 노이즈
 
 **independent variable**:
