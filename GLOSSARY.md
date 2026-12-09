@@ -327,6 +327,54 @@ _Avoid_: 원핫, 원-핫 벡터
 A number that a person sets before training and that training does not change, such as `emb_dim`, `n_heads`, `context_length`, or the learning rate.
 _Avoid_: 하이퍼파라미터, 초매개변수
 
+**parameter**:
+One number inside the model that training changes, such as one entry of a weight matrix or of `tok_emb`. The parameter count is the model size.
+_Avoid_: 파라미터, 매개변수, 가중치 (for all parameters)
+
+**epoch**:
+One pass of training over the whole training text.
+_Avoid_: 에폭, 회차
+
+**tokens seen**:
+The number of tokens that training has used so far: the tokens in one epoch times the epochs.
+_Avoid_: 학습량 (alone), 본 토큰 수
+
+**train loss**:
+The loss on text the model trains on. The `experiments/` scripts average it over 20 random training batches.
+_Avoid_: 학습 손실, 훈련 loss
+
+**val loss**:
+The loss on text the model never trains on (`nsmc_lm_val.txt`). It shows how well the model predicts the next token of new text.
+_Avoid_: 검증 손실, test loss, 테스트 loss
+
+**overfitting**:
+The state in which train loss keeps falling while val loss stops or rises: the model fits its training text, not new text.
+_Avoid_: 과적합, 외우기
+
+**underfitting**:
+The state in which train loss itself stays high: the model does not yet predict even its training text well.
+_Avoid_: 과소적합, 학습 부족
+
+**seed**:
+The start number of the random number generator. It fixes the first weights, the batch order, and the positions that dropout zeroes. The same settings with the same seed give the same result.
+_Avoid_: 시드, 랜덤 시드값
+
+**seed spread**:
+The largest minus the smallest value of one measure over runs that differ only in their seed. A difference smaller than the seed spread does not count as a change.
+_Avoid_: 흔들림, 오차, 노이즈
+
+**LayerNorm**:
+The step that shifts and scales each token vector to mean 0 and variance 1, then rescales and shifts it with trained values. In `TransformerBlock`, these are `norm1` and `norm2`. After the last block, it is `final_norm`.
+_Avoid_: 층 정규화, 정규화 (alone)
+
+**shortcut**:
+The addition of a step's input to its output in `TransformerBlock`: once around attention, once around `FeedForward`.
+_Avoid_: 잔차 연결, 지름길, 스킵 연결
+
+**repetition rate**:
+In a generated text, the share of 3-token groups that already appeared earlier in the same text. 0 means no repeat.
+_Avoid_: 반복률, 반복 비율
+
 **RLHF**:
 Reinforcement learning from human feedback: training after fine-tuning in which people rank the model's answers and the model learns to give the higher-ranked ones. `LLM-from-scratch` does not use it.
 _Avoid_: 인간 피드백 강화학습, 강화학습 (for RLHF)
