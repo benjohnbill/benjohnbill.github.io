@@ -235,6 +235,18 @@ _Avoid_: 바이트 토큰, 기본 토큰
 A token that BPE makes from one pair. Its bytes are the bytes of the two tokens, in order. Its IDs start at 260.
 _Avoid_: 병합 토큰, 합친 토큰
 
+**fragment token**:
+A token whose bytes do not make whole UTF-8 characters: it holds part of a character, so alone it decodes to a �. Some are byte tokens (128–255), some are merge tokens (for example `[eb 84]`, the first two bytes of "너").
+_Avoid_: 조각 token, byte 조각
+
+**multi-token character**:
+A character of a text whose bytes the tokenizer puts into two or more tokens, all of them fragment tokens. Decoding those tokens together gives the character back. Every Hangul character has 3 bytes. The vocabulary decides into how many tokens they go. Not a token that holds several characters, such as " 영화".
+_Avoid_: split character, 깨진 글자 (for this), 글자째 남지 않은 글자
+
+**broken character**:
+A � (U+FFFD) in decoded text, where the bytes do not form a valid character: a fragment token without the rest of its character next to it.
+_Avoid_: 깨진 글자 (alone), 깨짐
+
 **pair**:
 Two tokens next to each other in a list of token IDs, in that order.
 _Avoid_: 쌍, 짝, 인접 쌍
