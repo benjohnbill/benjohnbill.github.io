@@ -199,11 +199,11 @@ _Avoid_: 배치, 묶음
 
 **이미지 샘플**:
 One image in a batch: one row of `x` and of every array computed from it. The hand-calculation Notes use three, A, B, and C.
-_Avoid_: 샘플 (alone), 입력, data point
+_Avoid_: 샘플 (alone), 입력 (for one image), data point
 
 **픽셀 밝기**:
 The value of one pixel of an 이미지 샘플: one column of `x`. MNIST scales it to 0–1 (`src/data.py` divides by 255). The hand-calculation Notes use small integers.
-_Avoid_: 입력, 입력값, pixel value
+_Avoid_: 입력 (for one pixel), 입력값, pixel value
 
 **shape**:
 The size of each axis of a NumPy array, for example `(784, 128)`.
@@ -412,7 +412,7 @@ The measured rule that loss falls as a power law when the parameter count, the d
 _Avoid_: 스케일링 법칙, 규모 법칙
 
 **compute budget**:
-The most compute that training may use. In these experiments it is the CPU time that he chose as a limit.
+The most compute that training may use. In these experiments: under 2 hours of CPU time to judge one setting with 4 seeds (he chose this limit).
 _Avoid_: 계산 예산, CPU 시간 한계, 시간 한계
 
 **compute-optimal training**:
@@ -458,3 +458,7 @@ _Avoid_: 사후 가설, 끼워 맞추기
 **ADR**:
 Architecture decision record: a short document for one decision, with its context, the decision, and all its consequences, good and bad. A reversed decision is kept and marked superseded.
 _Avoid_: 결정 기록, 의사결정 문서
+
+**stage**:
+One of the three parts of the LLM experiments above the TODOs: stage 1 runs experiments on the Light model, stage 2 loads pretrained KoGPT2 into `GPTModel`, stage 3 makes the model answer in conversation.
+_Avoid_: 단계 (for a stage), 스테이지
