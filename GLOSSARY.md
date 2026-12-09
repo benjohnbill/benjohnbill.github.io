@@ -402,3 +402,59 @@ _Avoid_: 반복률, 반복 비율
 **RLHF**:
 Reinforcement learning from human feedback: training after fine-tuning in which people rank the model's answers and the model learns to give the higher-ranked ones. `LLM-from-scratch` does not use it.
 _Avoid_: 인간 피드백 강화학습, 강화학습 (for RLHF)
+
+**ablation study**:
+An experiment that removes or changes one part of the model at a time, with everything else the same, to measure what that part adds. In these experiments: the dropout rate, LayerNorm, and shortcut.
+_Avoid_: 제거 실험, 부품 빼기 실험, 절제 연구
+
+**scaling law**:
+The measured rule that loss falls as a power law when the parameter count, the dataset size, or the compute grows.
+_Avoid_: 스케일링 법칙, 규모 법칙
+
+**compute budget**:
+The most compute that training may use. In these experiments it is the CPU time that he chose as a limit.
+_Avoid_: 계산 예산, CPU 시간 한계, 시간 한계
+
+**compute-optimal training**:
+Training that splits a fixed compute budget between the parameter count and tokens seen so that the loss is lowest. Both grow at the same rate.
+_Avoid_: 최적 학습, 계산 최적
+
+**training from scratch**:
+Training that starts from random parameters. The Light model trains from scratch.
+_Avoid_: 처음부터 학습, 맨땅 학습, 스크래치 학습
+
+**transfer learning**:
+Training that starts from the parameters of a model after pretraining, for new text or a new task. In this project: KoGPT2.
+_Avoid_: 전이 학습, 이전 학습
+
+**bits per byte**:
+The loss per UTF-8 byte of text, in bits, instead of per token. It does not depend on the tokenizer, so models with different tokenizers can be compared on the same text.
+_Avoid_: 바이트당 비트, 바이트당 loss
+
+**decoding strategy**:
+The rule that picks the next token from the model's probabilities during generation: greedy, temperature, or top-k. It changes the output without changing the model.
+_Avoid_: 디코딩 전략, 생성 방식, 샘플링 방법
+
+**neural text degeneration**:
+Generated text that is bland and repeats itself, although the model predicts the next token well. Repetition rate measures one sign of it.
+_Avoid_: 텍스트 퇴화, 반복 붕괴
+
+**fertility**:
+The average number of tokens that a tokenizer makes from one word (the text between two spaces). 1 means every word is one token.
+_Avoid_: 분할률, 토큰 비율, 쪼개짐 정도
+
+**exploratory experiment**:
+An experiment run to find relations and form hypotheses. Its prediction is written after the results, or not at all.
+_Avoid_: 탐색 실험, 탐색적 연구
+
+**confirmatory experiment**:
+An experiment that tests a hypothesis and a judgment rule written before the run.
+_Avoid_: 확증 실험, 검증 실험
+
+**HARKing**:
+Hypothesizing after the results are known: presenting a hypothesis formed after the results as if it was formed before them.
+_Avoid_: 사후 가설, 끼워 맞추기
+
+**ADR**:
+Architecture decision record: a short document for one decision, with its context, the decision, and all its consequences, good and bad. A reversed decision is kept and marked superseded.
+_Avoid_: 결정 기록, 의사결정 문서
