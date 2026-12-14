@@ -482,3 +482,9 @@ _Avoid_: 결정 기록, 의사결정 문서
 **stage**:
 One of the three parts of the LLM experiments above the TODOs: stage 1 runs experiments on the Light model, stage 2 loads pretrained KoGPT2 into `GPTModel`, stage 3 makes the model answer in conversation.
 _Avoid_: 단계 (for a stage), 스테이지
+
+### Product exploration (week16)
+
+**Creative synthesis**:
+A proposal that connects distinct work contexts, suggests an approach the recipient had not considered, and changes what they try next. The contexts can come from one person or several.
+_Avoid_: 창의적 융합, 맥락 융합
