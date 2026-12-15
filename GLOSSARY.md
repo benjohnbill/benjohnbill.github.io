@@ -488,3 +488,7 @@ _Avoid_: 단계 (for a stage), 스테이지
 **Creative synthesis**:
 A proposal that connects distinct work contexts, suggests an approach the recipient had not considered, and changes what they try next. The contexts can come from one person or several.
 _Avoid_: 창의적 융합, 맥락 융합
+
+**Malleable**:
+A browser concept that lets people arrange a web page themselves or ask for a change.
+_Avoid_: 맬리어블, 말리어블
